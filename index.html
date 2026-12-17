@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0a">
+  <meta name="description" content="Controle de Estoque e Comandas: comandas, pedidos para levar, vendas e estoque salvos neste aparelho.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Estoque e Comandas">
+  <title>Controle de Estoque e Comandas</title>
+  <style>
+:root{
+  --bg:#0b0b0a;
+  --bg-soft:#12110e;
+  --card:#1b1914;
+  --card-2:#24221c;
+  --summary:#17150f;
+  --gold:#f5a800;
+  --gold-2:#ffb515;
+  --gold-dark:#3a2b0d;
+  --text:#f8f4ec;
+  --muted:#b9ac93;
+  --muted-2:#91866f;
+  --border:#383126;
+  --danger:#e5534b;
+  --ok:#3fb68b;
+  --radius:22px;
+  --shadow:0 10px 28px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:16px;
+  line-height:1.45;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+body.modal-open{overflow:hidden}
+h1,h2,h3{color:var(--text);letter-spacing:-.025em}
+h2{font-size:1.35rem;margin:1.15rem 0 .65rem}
+h3{font-size:1.08rem;margin:1rem 0 .5rem}
+p{margin:.4rem 0}
+a{color:var(--gold-2)}
+button,input,select,textarea{font:inherit}
+input,select,textarea{
+  width:100%;
+  min-height:56px;
+  padding:.78rem .9rem;
+  border:1px solid #454034;
+  border-radius:14px;
+  background:#100f0d;
+  color:var(--text);
+  font-size:16px;
+}
+input::placeholder,textarea::placeholder{color:#7f7665}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{
+  outline:3px solid rgba(255,181,21,.85);
+  outline-offset:2px;
+}
+label{display:block;font-weight:650;margin:.85rem 0 .35rem}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+
+/* Botões */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  min-height:52px;
+  padding:.7rem 1.15rem;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:var(--card-2);
+  color:var(--text);
+  font-weight:750;
+  text-decoration:none;
+  text-align:center;
+  cursor:pointer;
+}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:#171106}
+.btn-danger{background:#55201c;border-color:#7d332d;color:#ffd9d5}
+.btn-ghost{background:transparent}
+.btn-small{min-height:44px;padding:.45rem .8rem;font-size:.92rem}
+.btn-block{width:100%}
+.btn-row{display:flex;flex-wrap:wrap;gap:.65rem;margin:.8rem 0}
+.btn-row .btn{flex:1 1 auto}
+.quick-row{display:flex;flex-wrap:wrap;gap:.55rem;margin:.55rem 0}
+.quick-row .btn{flex:1 1 64px;padding:.55rem .3rem}
+
+/* Estrutura: topo preto limpo, sem cabeçalho de marca */
+.shell{min-height:100dvh;background:var(--bg)}
+.app{
+  width:100%;
+  max-width:860px;
+  margin:0 auto;
+  padding:28px 16px 112px;
+}
+
+/* Navegação inferior no padrão antigo */
+.main-nav{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:50;
+  display:flex;
+  min-height:76px;
+  padding:7px 4px calc(7px + env(safe-area-inset-bottom));
+  background:#0d0d0c;
+  border-top:1px solid #29261f;
+}
+.nav-btn{
+  position:relative;
+  flex:1 1 0;
+  min-width:0;
+  min-height:62px;
+  padding:.25rem .1rem;
+  border:0;
+  background:transparent;
+  color:#a99f8d;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  font-size:.94rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.nav-ico{width:29px;height:29px;flex:0 0 auto}
+.nav-btn.active{color:var(--gold-2)}
+.badge{
+  position:absolute;
+  top:2px;
+  right:calc(50% - 28px);
+  min-width:21px;height:21px;
+  padding:0 .3rem;
+  display:grid;place-items:center;
+  border-radius:999px;
+  background:var(--gold);
+  color:#171106;
+  font-size:.75rem;
+  font-weight:900;
+}
+
+/* Título das telas */
+.page-heading{margin:42px 0 22px}
+.page-title{
+  margin:0;
+  font-size:clamp(2.35rem,9vw,3.15rem);
+  line-height:1.04;
+  font-weight:900;
+}
+.page-title .tag{vertical-align:middle;letter-spacing:0}
+.title-rule{
+  display:block;
+  width:150px;
+  height:7px;
+  margin-top:15px;
+  border-radius:999px;
+  background:var(--gold);
+}
+.new-order-btn{
+  min-height:64px;
+  margin-top:22px;
+  padding:.8rem 1.85rem;
+  border-radius:16px;
+  font-size:1.22rem;
+  font-weight:850;
+}
+.new-order-btn span{font-size:1.45rem;line-height:1}
+
+/* Cartão de resumo igual ao modelo antigo */
+.summary-card{
+  margin:0;
+  padding:30px 24px 24px;
+  border:1px solid #211d15;
+  border-radius:30px;
+  background:var(--summary);
+  box-shadow:var(--shadow);
+}
+.summary-label{color:#cfc2a8;font-size:1.12rem;font-weight:600}
+.summary-total{
+  margin:4px 0 24px;
+  color:var(--gold-2);
+  font-size:clamp(3.45rem,14vw,4.65rem);
+  line-height:1.02;
+  font-weight:950;
+  letter-spacing:-.045em;
+}
+.summary-open{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:7px;
+  padding:22px 24px;
+  border:2px solid var(--gold);
+  border-radius:23px;
+  background:var(--gold-dark);
+  color:var(--text);
+  font:inherit;
+  text-align:left;
+  cursor:pointer;
+}
+.summary-open-title,.summary-mini-title{display:flex;align-items:center;gap:12px}
+.summary-open-title strong{color:var(--gold-2);font-size:1.42rem;line-height:1.15}
+.summary-ico{width:31px;height:31px;color:var(--gold-2)}
+.summary-open-value{font-size:1.72rem;font-weight:850;line-height:1.15}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.summary-mini{
+  min-height:112px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:8px;
+  padding:20px 22px;
+  border:1px solid #2d2a23;
+  border-radius:23px;
+  background:#25241f;
+  color:var(--text);
+  font:inherit;
+  text-align:left;
+  cursor:pointer;
+}
+.summary-mini-title{font-size:1.28rem}
+.summary-mini-ico{width:27px;height:27px}
+.summary-mini-value{font-size:1.55rem;font-weight:850;line-height:1.15}
+.summary-stock-label{color:#cfc2a8;font-size:1.12rem}
+
+/* Cartões, listas e ajuda */
+.card{
+  margin:16px 0;
+  padding:24px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--card);
+  box-shadow:var(--shadow);
+}
+.card-gold{border:2px solid var(--gold);background:#211a0f}
+.help-card{
+  margin:0;
+  padding:30px 28px 28px;
+  border:1.5px dashed #4a4438;
+  border-radius:26px;
+  background:#171611;
+  box-shadow:none;
+}
+.help-card h2{margin:0 0 20px;font-size:1.48rem}
+.help-card ol{margin:0;padding-left:1.45rem;color:#b7ab94;font-size:1.18rem;line-height:1.58}
+.help-card li{margin:.75rem 0}
+.help-card strong{color:var(--text)}
+.help-btn{
+  min-height:64px;
+  margin-top:24px;
+  padding:.8rem 1.65rem;
+  border-radius:16px;
+  font-size:1.18rem;
+  font-weight:850;
+}
+.list{list-style:none;margin:0;padding:0}
+.list-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.8rem;
+  margin:.65rem 0;
+  padding:1rem;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--card);
+}
+.list-item .grow{flex:1;min-width:0}
+.tag{
+  display:inline-block;
+  padding:.14rem .62rem;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:var(--card-2);
+  color:var(--muted);
+  font-size:.8rem;
+  font-weight:800;
+}
+.tag-gold{background:var(--gold);border-color:var(--gold);color:#171106}
+.tag-danger{background:#55201c;border-color:#7d332d;color:#ffd9d5}
+.price{color:var(--gold-2);font-weight:900;white-space:nowrap}
+.low-stock{border-color:var(--danger)}
+.empty{text-align:center;color:var(--muted);padding:2rem 1rem}
+.notice{padding:.85rem 1rem;border-left:5px solid var(--gold);border-radius:12px;background:var(--bg-soft);margin:.8rem 0}
+
+/* Formulários, itens e pagamento */
+.form-grid{display:grid;gap:.4rem}
+@media (min-width:640px){.form-grid-2{grid-template-columns:1fr 1fr;column-gap:1rem}}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.65rem;margin:.75rem 0}
+.product-btn{min-height:82px;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left}
+.product-btn .price{font-size:1.05rem}
+.product-btn .small{color:var(--muted)}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.65rem 0}
+.pay-btn{min-height:58px}
+.pay-btn.selected{background:var(--gold);border-color:var(--gold);color:#171106}
+.total-line{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0}
+.total-big{font-size:1.45rem;font-weight:900;color:var(--gold-2)}
+.change-box{margin:.75rem 0;padding:1rem;border-radius:16px;text-align:center;font-weight:850}
+.change-ok{background:#17453a;border:2px solid var(--ok);font-size:1.5rem}
+.change-missing{background:#55201c;border:2px solid var(--danger);font-size:1.2rem}
+.qty-ctrl{display:inline-flex;align-items:center;gap:.35rem}
+.qty-ctrl button{
+  width:44px;height:44px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:var(--card-2);
+  color:var(--text);
+  font-size:1.25rem;
+  font-weight:900;
+  cursor:pointer;
+}
+.qty-num{min-width:2ch;text-align:center;font-weight:900;font-size:1.1rem}
+.search-row{display:flex;gap:.6rem}
+.search-row input{flex:1;min-width:0}
+.checkout{margin-top:1rem}
+.history-items{color:var(--muted);font-size:.92rem}
+.stock-actions{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.stock-adjust{margin-top:.65rem;max-width:520px}
+.stock-adjust label{font-size:.9rem}
+.stock-adjust select{flex:1}
+.stock-adjust input{flex:0 1 90px}
+.reset-list{display:grid;gap:.65rem;margin:.8rem 0}
+.stat{font-size:2.4rem;font-weight:950;color:var(--gold-2);line-height:1.1}
+.stat-label{color:var(--muted);font-weight:700}
+
+/* Modal/folha inferior */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:80;
+  display:grid;place-items:end center;
+  background:rgba(0,0,0,.74);
+}
+.modal{
+  width:100%;
+  max-width:620px;
+  max-height:92dvh;
+  overflow:auto;
+  padding:26px 24px calc(24px + env(safe-area-inset-bottom));
+  border:1px solid #454034;
+  border-bottom:0;
+  border-radius:28px 28px 0 0;
+  background:#1d1a15;
+  box-shadow:0 -18px 50px rgba(0,0,0,.5);
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.modal-head h2{margin:0;font-size:1.65rem}
+.modal-close{
+  width:46px;height:46px;
+  border:1px solid var(--border);
+  border-radius:50%;
+  background:var(--card-2);
+  color:var(--text);
+  font-size:1.7rem;
+  line-height:1;
+  cursor:pointer;
+}
+.modal-actions{display:grid;grid-template-columns:1fr 1.35fr;gap:.7rem;margin-top:1.35rem}
+.modal-actions .btn{min-height:58px}
+@media (min-width:640px){
+  .modal-backdrop{place-items:center;padding:1rem}
+  .modal{border-bottom:1px solid #454034;border-radius:28px;padding-bottom:26px}
+}
+
+/* Toast */
+.toast-root{
+  position:fixed;left:0;right:0;bottom:92px;z-index:100;
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  padding:0 1rem;pointer-events:none;
+}
+.toast{
+  max-width:560px;
+  padding:.85rem 1.1rem;
+  border:2px solid var(--gold);
+  border-radius:14px;
+  background:#2d2316;
+  color:var(--text);
+  font-weight:750;
+  text-align:center;
+  box-shadow:var(--shadow);
+}
+.toast-error{border-color:var(--danger);background:#3d1a17}
+.toast-ok{border-color:var(--ok)}
+
+@media (max-width:560px){
+  .app{padding:22px 14px 108px}
+  .summary-card{padding:27px 20px 20px;border-radius:28px}
+  .summary-label{font-size:1.04rem}
+  .summary-total{margin-bottom:21px}
+  .summary-open{padding:20px}
+  .summary-open-title strong{font-size:1.3rem}
+  .summary-open-value{font-size:1.58rem}
+  .summary-grid{gap:13px;margin-top:15px}
+  .summary-mini{min-height:104px;padding:17px 18px;border-radius:21px}
+  .summary-mini-title{font-size:1.16rem;gap:9px}
+  .summary-mini-value{font-size:1.38rem}
+  .summary-stock-label{font-size:1.02rem}
+  .page-heading{margin:38px 0 20px}
+  .new-order-btn{min-height:62px;padding:.75rem 1.55rem;font-size:1.16rem}
+  .help-card{padding:27px 24px 24px}
+  .help-card ol{font-size:1.08rem}
+  .help-btn{max-width:100%;font-size:1.08rem;padding-inline:1.25rem}
+  .card{padding:20px}
+  .list-item{align-items:flex-start;flex-wrap:wrap}
+  .nav-btn{font-size:.86rem}
+  .nav-ico{width:27px;height:27px}
+}
+@media (min-width:820px){
+  .app{padding-top:42px}
+  .main-nav{left:50%;right:auto;width:min(860px,100%);transform:translateX(-50%);border-inline:1px solid #29261f}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav id="main-nav" class="main-nav" aria-label="Navegação principal"></nav>
+    <main id="app" class="app" tabindex="-1"></main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+  <script>
+// Funções puras de dinheiro e data — sem dependência de DOM.
+
+/** Formata centavos (inteiro) como moeda brasileira. Ex.: 123456 -> "R$ 1.234,56" */
+function formatBRL(cents) {
+  const value = Number(cents) || 0;
+  const sign = value < 0 ? '-' : '';
+  const abs = Math.abs(Math.round(value));
+  const reais = Math.floor(abs / 100);
+  const centavos = String(abs % 100).padStart(2, '0');
+  const reaisFmt = String(reais).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${sign}R$ ${reaisFmt},${centavos}`;
+}
+
+/**
+ * Converte texto digitado pelo usuário em centavos (inteiro).
+ * Aceita "12", "12,5", "12,50", "12.50", "1.234,56", "R$ 12,50".
+ * Retorna null se não for um valor válido / negativo.
+ */
+function parseMoneyToCents(str) {
+  if (str === null || str === undefined) return null;
+  if (typeof str === 'number') {
+    if (!Number.isFinite(str) || str < 0) return null;
+    return Math.round(str * 100);
+  }
+  let s = String(str).trim().replace(/R\$\s*/gi, '').replace(/\s+/g, '');
+  if (!s) return null;
+  if (s.startsWith('-')) return null;
+  if (!/^[\d.,]+$/.test(s)) return null;
+
+  if (s.includes(',')) {
+    // Vírgula é o separador decimal; pontos são separadores de milhar.
+    const parts = s.split(',');
+    if (parts.length !== 2) return null;
+    const intPart = parts[0].replace(/\./g, '');
+    const decPart = parts[1];
+    if (!/^\d*$/.test(intPart) || !/^\d{1,2}$/.test(decPart)) return null;
+    const reais = intPart === '' ? 0 : parseInt(intPart, 10);
+    return reais * 100 + parseInt(decPart.padEnd(2, '0'), 10);
+  }
+  if (s.includes('.')) {
+    const parts = s.split('.');
+    const last = parts[parts.length - 1];
+    if (parts.length === 2 && last.length >= 1 && last.length <= 2) {
+      // "12.50" ou "12.5" -> decimal
+      if (!/^\d*$/.test(parts[0])) return null;
+      const reais = parts[0] === '' ? 0 : parseInt(parts[0], 10);
+      return reais * 100 + parseInt(last.padEnd(2, '0'), 10);
+    }
+    // "1.234" / "1.234.567" -> separador de milhar, sem centavos
+    if (!parts.every((p) => /^\d+$/.test(p))) return null;
+    return parseInt(parts.join(''), 10) * 100;
+  }
+  if (!/^\d+$/.test(s)) return null;
+  return parseInt(s, 10) * 100;
+}
+
+/**
+ * Calcula troco / falta para pagamento em dinheiro.
+ * Retorna { changeCents, missingCents, ok }.
+ * ok = true quando o recebido cobre o total.
+ */
+function calcChange(totalCents, receivedCents) {
+  const total = Math.max(0, Math.round(Number(totalCents) || 0));
+  const received = Math.max(0, Math.round(Number(receivedCents) || 0));
+  const diff = received - total;
+  return {
+    changeCents: diff > 0 ? diff : 0,
+    missingCents: diff < 0 ? -diff : 0,
+    ok: diff >= 0,
+  };
+}
+
+/** Intervalo [início, fim) do dia de hoje no fuso local, em ISO (para filtros created_at). */
+function todayRangeISO(now = new Date()) {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return { start: start.toISOString(), end: end.toISOString() };
+}
+
+/** Soma itens [{qty, unit_price_cents}] em centavos. */
+function sumItemsCents(items) {
+  return (items || []).reduce(
+    (acc, it) => acc + (Number(it.qty) || 0) * (Number(it.unit_price_cents) || 0),
+    0,
+  );
+}
+
+// Estado e regras do modelo original separado.
+// Sem backend e sem conta: os dados ficam apenas no localStorage deste aparelho.
+
+
+const STORAGE_KEY = 'controle-estoque-comandas-original-v1';
+const QUICK_AVULSO_CENTS = [500, 1000, 1500, 2000, 2500, 5000];
+const PAYMENTS = [
+  ['pix', 'Pix'],
+  ['dinheiro', 'Dinheiro'],
+  ['cartao_credito', 'Cartão de crédito'],
+  ['cartao_debito', 'Cartão de débito'],
+];
+
+let idCounter = 0;
+function makeId(prefix = 'id') {
+  idCounter += 1;
+  const random = Math.random().toString(36).slice(2, 8);
+  return `${prefix}-${Date.now().toString(36)}-${idCounter}-${random}`;
+}
+
+/** Estado inicial vazio, igual ao modelo original recém-criado. */
+function createEmptyState() {
+  return {
+    version: 1,
+    products: [],
+    comandas: [],
+    sales: [],
+    cart: [],
+    nextLevar: 1,
+  };
+}
+
+function isValidState(value) {
+  return Boolean(
+    value
+    && value.version === 1
+    && Array.isArray(value.products)
+    && Array.isArray(value.comandas)
+    && Array.isArray(value.sales)
+    && Array.isArray(value.cart),
+  );
+}
+
+function itemsTotalCents(items) {
+  return sumItemsCents(items || []);
+}
+
+/** Quantidade já colocada em comandas, pedidos para levar e venda avulsa. */
+function reservedQty(state, productId, exceptItems = null) {
+  let total = 0;
+  const count = (items) => {
+    if (items === exceptItems) return;
+    for (const item of items || []) {
+      if (item.product_id === productId) total += Number(item.qty) || 0;
+    }
+  };
+  for (const order of state.comandas || []) count(order.items);
+  count(state.cart);
+  return total;
+}
+
+function availableQty(state, product, currentItems = []) {
+  // Retorna o máximo que pode ficar nos itens atuais, descontando o que
+  // já está reservado em outras comandas/pedidos/venda avulsa.
+  const reservedElsewhere = reservedQty(state, product.id, currentItems);
+  return Math.max(0, (Number(product.stock_qty) || 0) - reservedElsewhere);
+}
+
+function addProductItem(items, prod, maxQty = Infinity) {
+  const next = structuredClone(items || []);
+  const existing = next.find((it) => it.product_id === prod.id);
+  const currentQty = existing?.qty || 0;
+  if (currentQty + 1 > maxQty) {
+    throw new Error(`Estoque insuficiente de ${prod.name}.`);
+  }
+  if (existing) existing.qty += 1;
+  else {
+    next.push({
+      id: makeId('item'),
+      product_id: prod.id,
+      name: prod.name,
+      qty: 1,
+      unit_price_cents: prod.price_cents,
+    });
+  }
+  return next;
+}
+
+function addAvulsoItem(items, cents) {
+  const value = Math.round(Number(cents) || 0);
+  if (value <= 0) throw new Error('Informe um valor avulso maior que zero.');
+  const next = structuredClone(items || []);
+  const existing = next.find((it) => !it.product_id && it.unit_price_cents === value);
+  if (existing) existing.qty += 1;
+  else {
+    next.push({
+      id: makeId('avulso'),
+      product_id: null,
+      name: 'Valor avulso',
+      qty: 1,
+      unit_price_cents: value,
+    });
+  }
+  return next;
+}
+
+/**
+ * Fecha venda/comanda/pedido para levar sobre uma cópia do estado.
+ * Produtos baixam estoque; valores avulsos não baixam.
+ */
+function applySale(state, {
+  label,
+  kind = 'venda',
+  items,
+  payment = 'pix',
+  discount_cents = 0,
+  received_cents = null,
+  now = new Date(),
+} = {}) {
+  if (!items?.length) throw new Error('Adicione pelo menos um produto ou valor avulso.');
+  if (!PAYMENTS.some(([key]) => key === payment)) throw new Error('Forma de pagamento inválida.');
+
+  const subtotal = itemsTotalCents(items);
+  const discount = Math.max(0, Math.round(Number(discount_cents) || 0));
+  if (discount > subtotal) throw new Error('O desconto não pode ser maior que o subtotal.');
+  const total = subtotal - discount;
+
+  let received = null;
+  let change = 0;
+  if (payment === 'dinheiro') {
+    received = Math.round(Number(received_cents) || 0);
+    const result = calcChange(total, received);
+    if (!result.ok) throw new Error(`Faltam ${result.missingCents} centavos para fechar em dinheiro.`);
+    change = result.changeCents;
+  }
+
+  const nextState = structuredClone(state);
+  for (const sold of items) {
+    if (!sold.product_id) continue;
+    const prod = nextState.products.find((p) => p.id === sold.product_id);
+    if (prod && (Number(sold.qty) || 0) > (Number(prod.stock_qty) || 0)) {
+      throw new Error(`Estoque insuficiente de ${prod.name}.`);
+    }
+  }
+  for (const sold of items) {
+    if (!sold.product_id) continue;
+    const prod = nextState.products.find((p) => p.id === sold.product_id);
+    if (prod) prod.stock_qty -= Number(sold.qty) || 0;
+  }
+
+  const sale = {
+    id: makeId('venda'),
+    kind,
+    label: label || 'Venda avulsa',
+    items: structuredClone(items),
+    subtotal_cents: subtotal,
+    discount_cents: discount,
+    total_cents: total,
+    payment,
+    received_cents: received,
+    change_cents: change,
+    created_at: now.toISOString(),
+    reversed_at: null,
+  };
+  nextState.sales = [sale, ...(nextState.sales || [])];
+  return { state: nextState, sale };
+}
+
+/** Estorna uma venda e devolve ao estoque somente os produtos. */
+function reverseSale(state, saleId, now = new Date()) {
+  const nextState = structuredClone(state);
+  const sale = nextState.sales.find((s) => s.id === saleId);
+  if (!sale) throw new Error('Venda não encontrada.');
+  if (sale.reversed_at) throw new Error('Esta venda já foi estornada.');
+  for (const sold of sale.items || []) {
+    if (!sold.product_id) continue;
+    const prod = nextState.products.find((p) => p.id === sold.product_id);
+    if (prod) prod.stock_qty = (Number(prod.stock_qty) || 0) + (Number(sold.qty) || 0);
+  }
+  sale.reversed_at = now.toISOString();
+  return { state: nextState, sale };
+}
+
+function adjustStock(state, productId, type, quantity) {
+  const qty = Number(quantity);
+  if (!Number.isInteger(qty) || qty < 0) throw new Error('Informe uma quantidade válida.');
+  const nextState = structuredClone(state);
+  const prod = nextState.products.find((p) => p.id === productId);
+  if (!prod) throw new Error('Produto não encontrado.');
+  if (type === 'entrada') prod.stock_qty = (Number(prod.stock_qty) || 0) + qty;
+  else if (type === 'saida') {
+    if (qty > (Number(prod.stock_qty) || 0)) throw new Error('A saída é maior que o estoque atual.');
+    prod.stock_qty -= qty;
+  } else if (type === 'ajuste') prod.stock_qty = qty;
+  else throw new Error('Tipo de ajuste inválido.');
+  return nextState;
+}
+
+function resetSales(state) {
+  const next = structuredClone(state);
+  next.sales = [];
+  next.cart = [];
+  return next;
+}
+
+function resetOrders(state) {
+  const next = structuredClone(state);
+  next.comandas = [];
+  next.nextLevar = 1;
+  return next;
+}
+
+function resetStockQuantities(state) {
+  const next = structuredClone(state);
+  next.products = next.products.map((p) => ({ ...p, stock_qty: 0 }));
+  return next;
+}
+
+function deleteAllProducts(state) {
+  const next = structuredClone(state);
+  next.products = [];
+  return next;
+}
+
+function resetAll() {
+  return createEmptyState();
+}
+
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+const payLabel = (key) => (PAYMENTS.find(([k]) => k === key) || [key, key || '—'])[1];
+const fmtDateTime = (iso) => (iso
+  ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+  : '—');
+const centsToInput = (cents) => (cents == null ? '' : (cents / 100).toFixed(2).replace('.', ','));
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createEmptyState();
+    const parsed = JSON.parse(raw);
+    if (!isValidState(parsed)) return createEmptyState();
+    parsed.nextLevar = Number.isInteger(parsed.nextLevar) && parsed.nextLevar > 0 ? parsed.nextLevar : 1;
+    return parsed;
+  } catch {
+    return createEmptyState();
+  }
+}
+
+let state = loadState();
+let view = 'comandas';
+let selectedId = null;
+let editingProductId = null;
+const drafts = {};
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    toast('Não deu para salvar neste navegador. Confira o espaço disponível.', 'error');
+  }
+}
+
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = `toast ${type ? `toast-${type}` : ''}`;
+  el.textContent = msg;
+  $('#toast-root').appendChild(el);
+  setTimeout(() => el.remove(), type === 'error' ? 6500 : 4200);
+}
+
+function draft(key) {
+  if (!drafts[key]) drafts[key] = { payment: 'pix', discount: '', received: '' };
+  return drafts[key];
+}
+
+const openComandas = () => state.comandas.filter((c) => c.kind === 'comanda');
+const openLevar = () => state.comandas.filter((c) => c.kind === 'levar');
+const selectedOrder = () => state.comandas.find((c) => c.id === selectedId) || null;
+
+function salesToday() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return state.sales.filter((s) => !s.reversed_at).filter((s) => {
+    const when = new Date(s.created_at);
+    return when >= start && when < end;
+  });
+}
+
+const ICONS = {
+  comandas: '<path d="M7 3h10v18l-2-1.4L13 21l-2-1.4L9 21l-2-1.4V3Z"/><path d="M9.5 8h5M9.5 12h5"/>',
+  levar: '<path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
+  estoque: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+  vendas: '<path d="M4 20h16"/><path d="M7 20v-6M12 20V9M17 20V5"/>',
+  config: '<path d="M6 4v5M6 13v7M12 4v9M12 17v3M18 4v3M18 11v9"/><circle cx="6" cy="11" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="18" cy="9" r="2"/>',
+};
+
+function icon(name, className = 'nav-ico') {
+  return `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+
+function renderNav() {
+  const items = [
+    ['comandas', 'Comandas', openComandas().length],
+    ['levar', 'Levar', openLevar().length],
+    ['estoque', 'Estoque', 0],
+    ['vendas', 'Vendas', 0],
+    ['config', 'Config.', 0],
+  ];
+  const current = view === 'detalhe'
+    ? (selectedOrder()?.kind === 'levar' ? 'levar' : 'comandas')
+    : view;
+  $('#main-nav').innerHTML = items.map(([key, label, count]) => `
+    <button type="button" class="nav-btn ${current === key ? 'active' : ''}"
+      data-action="go" data-view="${key}" aria-current="${current === key ? 'page' : 'false'}">
+      ${icon(key)}
+      <span>${label}</span>
+      ${count ? `<span class="badge" aria-label="${count} em aberto">${count}</span>` : ''}
+    </button>`).join('');
+}
+
+function setView(next, id = null) {
+  view = next;
+  selectedId = id;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  renderNav();
+  const views = {
+    comandas: () => viewOrderList('comanda'),
+    levar: () => viewOrderList('levar'),
+    vendas: viewVendas,
+    estoque: viewEstoque,
+    config: viewConfig,
+    detalhe: viewDetalhe,
+  };
+  $('#app').innerHTML = (views[view] || (() => viewOrderList('comanda')))();
+  document.querySelectorAll('[data-checkout]').forEach((box) => updateCheckout(box.dataset.checkout));
+}
+
+function summaryHTML() {
+  const today = salesToday();
+  const total = today.reduce((acc, sale) => acc + sale.total_cents, 0);
+  const comandas = openComandas();
+  const levar = openLevar();
+  const comandasTotal = comandas.reduce((acc, order) => acc + itemsTotalCents(order.items), 0);
+  const levarTotal = levar.reduce((acc, order) => acc + itemsTotalCents(order.items), 0);
+  const low = state.products.filter((prod) => prod.active && prod.stock_qty <= prod.min_stock);
+  return `
+    <section class="summary-card" aria-label="Resumo do dia">
+      <div class="summary-label">Vendido hoje · ${today.length} venda${today.length === 1 ? '' : 's'}</div>
+      <div class="summary-total">${formatBRL(total)}</div>
+      <button class="summary-open" type="button" data-action="go" data-view="comandas">
+        <span class="summary-open-title">${icon('comandas', 'summary-ico')}<strong>Comandas abertas</strong></span>
+        <span class="summary-open-value">${comandas.length} · ${formatBRL(comandasTotal)}</span>
+      </button>
+      <div class="summary-grid">
+        <button class="summary-mini" type="button" data-action="go" data-view="levar">
+          <span class="summary-mini-title">${icon('levar', 'summary-mini-ico')}<strong>Para levar</strong></span>
+          <span class="summary-mini-value">${levar.length} · ${formatBRL(levarTotal)}</span>
+        </button>
+        <button class="summary-mini" type="button" data-action="go" data-view="estoque">
+          <span class="summary-stock-label">Estoque baixo</span>
+          <strong class="summary-mini-value">${low.length} produto${low.length === 1 ? '' : 's'}</strong>
+        </button>
+      </div>
+    </section>`;
+}
+
+function emptyHelpHTML() {
+  if (state.products.length || state.comandas.length || state.sales.length) return '';
+  return `
+    <section class="card help-card">
+      <h2>Para testar, siga a ordem:</h2>
+      <ol>
+        <li>Sem produto cadastrado, já dá para vender: lance <strong>só os valores</strong> na aba Vendas, numa comanda ou num pedido para levar.</li>
+        <li>Para controlar estoque, cadastre um produto na aba <strong>Estoque</strong> (nome, preço e quantidade).</li>
+        <li>Abra uma comanda ou um pedido para levar, adicione valores/itens e feche com a forma de pagamento.</li>
+      </ol>
+      <button class="btn btn-gold help-btn" type="button" data-action="go" data-view="estoque">Cadastrar primeiro produto</button>
+    </section>`;
+}
+
+function orderCard(order) {
+  const total = itemsTotalCents(order.items);
+  const summary = order.items.map((it) => `${it.qty}× ${it.name}`).join(', ');
+  return `
+    <li class="list-item">
+      <div class="grow">
+        <strong>${esc(order.label)}</strong>
+        <span class="tag tag-gold">Aberta</span><br>
+        <span class="muted small">${esc(summary || 'Sem itens ainda')} · ${fmtDateTime(order.created_at)}</span>
+        ${order.note ? `<br><span class="small">${esc(order.note)}</span>` : ''}
+      </div>
+      <div>
+        <div class="price">${formatBRL(total)}</div>
+        <button class="btn btn-gold btn-small" type="button" data-action="open-order" data-id="${esc(order.id)}">Abrir</button>
+      </div>
+    </li>`;
+}
+
+function closeModal() {
+  $('#modal-root').innerHTML = '';
+  document.body.classList.remove('modal-open');
+}
+
+function openNewOrderModal(kind) {
+  const levar = kind === 'levar';
+  $('#modal-root').innerHTML = `
+    <div class="modal-backdrop">
+      <section class="modal new-order-modal" role="dialog" aria-modal="true" aria-labelledby="new-order-title">
+        <div class="modal-head">
+          <h2 id="new-order-title">${levar ? 'Novo pedido para levar' : 'Nova comanda'}</h2>
+          <button class="modal-close" type="button" data-action="close-modal" aria-label="Fechar">×</button>
+        </div>
+        <form data-form="new-order" data-kind="${kind}">
+          <label for="new-label">${levar ? 'Nome ou senha (opcional)' : 'Cliente, mesa ou número'}</label>
+          <input id="new-label" name="label" autocomplete="off"
+            placeholder="${levar ? 'Ex.: João — se deixar vazio, numera sozinho' : 'Ex.: Mesa 4 ou Maria'}">
+          <label for="new-note">Observação (opcional)</label>
+          <input id="new-note" name="note" autocomplete="off" placeholder="Ex.: sem cebola, retirar às 19h">
+          <div class="modal-actions">
+            <button class="btn" type="button" data-action="close-modal">Cancelar</button>
+            <button class="btn btn-gold" type="submit">${levar ? '+ Novo pedido' : '+ Nova comanda'}</button>
+          </div>
+        </form>
+      </section>
+    </div>`;
+  document.body.classList.add('modal-open');
+  $('#new-label')?.focus();
+}
+
+function viewOrderList(kind) {
+  const levar = kind === 'levar';
+  const list = levar ? openLevar() : openComandas();
+  const help = levar ? '' : emptyHelpHTML();
+  return `
+    ${summaryHTML()}
+    <div class="page-heading">
+      <h1 class="page-title">${levar ? 'Para levar' : 'Comandas abertas'} ${list.length ? `<span class="tag tag-gold">${list.length} em aberto</span>` : ''}</h1>
+      <span class="title-rule" aria-hidden="true"></span>
+      <button class="btn btn-gold new-order-btn" type="button" data-action="new-order-open" data-kind="${kind}">
+        <span aria-hidden="true">+</span> ${levar ? 'Novo pedido para levar' : 'Nova comanda'}
+      </button>
+    </div>
+
+    ${list.length
+      ? `<ul class="list">${list.map(orderCard).join('')}</ul>`
+      : (help || `<div class="card empty">Nenhum${levar ? ' pedido para levar' : 'a comanda aberta'} no momento.</div>`)}`;
+}
+
+function itemsHTML(items, context) {
+  if (!items.length) return '<div class="empty">Nenhum item ainda. Adicione um produto ou valor avulso abaixo.</div>';
+  return `<ul class="list">${items.map((it) => `
+    <li class="list-item">
+      <div class="grow">
+        <strong>${esc(it.name)}</strong>${it.product_id ? '' : ' <span class="tag">avulso</span>'}<br>
+        <span class="muted small">${formatBRL(it.unit_price_cents)} cada</span>
+      </div>
+      <span class="qty-ctrl" aria-label="Quantidade de ${esc(it.name)}">
+        <button type="button" data-action="item-dec" data-context="${context}" data-item="${esc(it.id)}" aria-label="Diminuir">−</button>
+        <span class="qty-num">${it.qty}</span>
+        <button type="button" data-action="item-inc" data-context="${context}" data-item="${esc(it.id)}" aria-label="Aumentar">+</button>
+      </span>
+      <span class="price">${formatBRL(it.qty * it.unit_price_cents)}</span>
+      <button class="btn btn-danger btn-small" type="button" data-action="item-remove" data-context="${context}" data-item="${esc(it.id)}">Remover</button>
+    </li>`).join('')}</ul>`;
+}
+
+function addItemsHTML(context) {
+  const products = state.products.filter((p) => p.active);
+  const current = currentItems(context);
+  return `
+    <section class="card">
+      <h2>Adicionar produto</h2>
+      ${products.length ? `<div class="product-grid">
+        ${products.map((p) => {
+          const available = availableQty(state, p, current);
+          const inCurrent = current.filter((it) => it.product_id === p.id)
+            .reduce((acc, it) => acc + it.qty, 0);
+          const canAdd = inCurrent < available;
+          return `
+          <button class="btn product-btn" type="button" data-action="add-product"
+            data-context="${context}" data-id="${esc(p.id)}" ${canAdd ? '' : 'disabled'}>
+            <span>${esc(p.name)}</span>
+            <span class="price">${formatBRL(p.price_cents)}</span>
+            <span class="small">Disponível: ${Math.max(0, available - inCurrent)} de ${p.stock_qty}</span>
+          </button>`;
+        }).join('')}
+      </div>` : '<p class="muted">Nenhum produto ativo cadastrado. Você ainda pode lançar só valores avulsos abaixo.</p>'}
+
+      <h2>Valor avulso <span class="tag">sem nome</span></h2>
+      <p class="muted small">Só soma o valor, sem precisar dizer o que foi. Valor avulso não baixa estoque.</p>
+      <div class="quick-row">
+        ${QUICK_AVULSO_CENTS.map((cents) => `
+          <button class="btn" type="button" data-action="add-avulso" data-context="${context}" data-cents="${cents}">
+            + ${formatBRL(cents)}
+          </button>`).join('')}
+      </div>
+      <form data-form="custom-avulso" data-context="${context}">
+        <label for="avulso-${context}">Outro valor (R$)</label>
+        <div class="search-row">
+          <input id="avulso-${context}" name="amount" inputmode="decimal" autocomplete="off" placeholder="Ex.: 7,50">
+          <button class="btn btn-gold" type="submit">Adicionar</button>
+        </div>
+      </form>
+    </section>`;
+}
+
+function checkoutHTML(context, subtotal) {
+  const d = draft(context);
+  return `
+    <section class="card card-gold checkout" data-checkout="${context}" data-subtotal="${subtotal}">
+      <h2>Fechar e receber</h2>
+      <div class="total-line"><span>Subtotal</span><strong>${formatBRL(subtotal)}</strong></div>
+
+      <label for="discount-${context}">Desconto (R$, opcional)</label>
+      <input id="discount-${context}" data-checkout-field="discount" inputmode="decimal"
+        autocomplete="off" placeholder="0,00" value="${esc(d.discount)}">
+
+      <div class="total-line total-big"><span>Total</span><span data-checkout-total>${formatBRL(subtotal)}</span></div>
+
+      <h3>Forma de pagamento</h3>
+      <div class="pay-grid">
+        ${PAYMENTS.map(([key, label]) => `
+          <button class="btn pay-btn ${d.payment === key ? 'selected' : ''}" type="button"
+            data-action="pay" data-context="${context}" data-payment="${key}"
+            aria-pressed="${d.payment === key}">${label}</button>`).join('')}
+      </div>
+
+      <div data-cash-area ${d.payment === 'dinheiro' ? '' : 'hidden'}>
+        <label for="received-${context}">Valor recebido (R$)</label>
+        <input id="received-${context}" data-checkout-field="received" inputmode="decimal"
+          autocomplete="off" placeholder="Ex.: 50,00" value="${esc(d.received)}">
+        <div class="quick-row">
+          ${[1000, 2000, 5000, 10000].map((cents) => `
+            <button class="btn" type="button" data-action="received-quick"
+              data-context="${context}" data-cents="${cents}">${formatBRL(cents)}</button>`).join('')}
+        </div>
+        <div data-change-box></div>
+      </div>
+
+      <button class="btn btn-gold btn-block" type="button" data-action="close-sale" data-context="${context}">
+        Confirmar recebimento
+      </button>
+    </section>`;
+}
+
+function checkoutValues(context) {
+  const box = document.querySelector(`[data-checkout="${CSS.escape(context)}"]`);
+  const subtotal = Number(box?.dataset.subtotal || 0);
+  const d = draft(context);
+  const discount = parseMoneyToCents(d.discount || '0') ?? -1;
+  const total = Math.max(0, subtotal - Math.max(0, discount));
+  const received = parseMoneyToCents(d.received || '');
+  return { box, subtotal, discount, total, received, payment: d.payment };
+}
+
+function updateCheckout(context) {
+  const { box, discount, total, received, payment } = checkoutValues(context);
+  if (!box) return;
+  const totalEl = box.querySelector('[data-checkout-total]');
+  if (totalEl) totalEl.textContent = formatBRL(total);
+  const cash = box.querySelector('[data-cash-area]');
+  if (cash) cash.hidden = payment !== 'dinheiro';
+  const changeBox = box.querySelector('[data-change-box]');
+  if (!changeBox || payment !== 'dinheiro') return;
+  if (discount < 0) {
+    changeBox.innerHTML = '<div class="change-box change-missing">Confira o desconto digitado.</div>';
+    return;
+  }
+  if (received === null) {
+    changeBox.innerHTML = '<p class="muted">Informe quanto o cliente entregou para ver o troco.</p>';
+    return;
+  }
+  const result = calcChange(total, received);
+  changeBox.innerHTML = result.ok
+    ? `<div class="change-box change-ok">Troco: ${formatBRL(result.changeCents)}</div>`
+    : `<div class="change-box change-missing">Faltam ${formatBRL(result.missingCents)}</div>`;
+}
+
+function viewDetalhe() {
+  const order = selectedOrder();
+  if (!order) {
+    return `<div class="card empty"><p>Esta comanda não está mais aberta.</p>
+      <button class="btn btn-gold" type="button" data-action="go" data-view="comandas">Voltar às comandas</button></div>`;
+  }
+  const subtotal = itemsTotalCents(order.items);
+  return `
+    <button class="btn btn-ghost btn-small" type="button" data-action="go" data-view="${order.kind === 'levar' ? 'levar' : 'comandas'}">← Voltar</button>
+    <div class="page-heading"><h1 class="page-title">${esc(order.label)} <span class="tag tag-gold">Aberta</span></h1><span class="title-rule" aria-hidden="true"></span></div>
+    ${order.note ? `<p class="notice">${esc(order.note)}</p>` : ''}
+    <section class="card">
+      <h2>Itens</h2>
+      ${itemsHTML(order.items, 'detalhe')}
+      <div class="total-line total-big"><span>Subtotal</span><span>${formatBRL(subtotal)}</span></div>
+    </section>
+    ${addItemsHTML('detalhe')}
+    ${checkoutHTML('detalhe', subtotal)}
+    <section class="card">
+      <h2>Cancelar esta ${order.kind === 'levar' ? 'entrega' : 'comanda'}?</h2>
+      <p class="muted">Cancelar remove esta conta sem registrar venda e sem baixar estoque.</p>
+      <button class="btn btn-danger" type="button" data-action="cancel-order">Cancelar sem vender</button>
+    </section>`;
+}
+
+function viewVendas() {
+  const today = salesToday();
+  const total = today.reduce((acc, s) => acc + s.total_cents, 0);
+  const subtotal = itemsTotalCents(state.cart);
+  return `
+    <div class="page-heading"><h1 class="page-title">Vendas</h1><span class="title-rule" aria-hidden="true"></span></div>
+    <section class="card">
+      <div class="stat-label">Total de hoje (${today.length} venda${today.length === 1 ? '' : 's'})</div>
+      <div class="stat">${formatBRL(total)}</div>
+      <p class="small muted">${PAYMENTS.map(([key, label]) => {
+        const value = today.filter((s) => s.payment === key).reduce((acc, s) => acc + s.total_cents, 0);
+        return value ? `${esc(label)}: ${formatBRL(value)}` : '';
+      }).filter(Boolean).join(' · ') || 'Nenhuma venda hoje.'}</p>
+    </section>
+
+    <section class="card card-gold">
+      <h2>Venda avulsa rápida</h2>
+      <p class="muted">Monte a venda com produtos ou só valores, sem abrir comanda.</p>
+      ${itemsHTML(state.cart, 'venda')}
+      <div class="total-line total-big"><span>Subtotal</span><span>${formatBRL(subtotal)}</span></div>
+      ${state.cart.length ? '<button class="btn btn-danger" type="button" data-action="clear-cart">Limpar venda</button>' : ''}
+    </section>
+    ${addItemsHTML('venda')}
+    ${checkoutHTML('venda', subtotal)}
+
+    <h2>Histórico</h2>
+    ${state.sales.length ? `<ul class="list">${state.sales.map((sale) => `
+      <li class="list-item">
+        <div class="grow">
+          <strong>${esc(sale.label)}</strong>
+          <span class="tag">${esc(payLabel(sale.payment))}</span>
+          ${sale.reversed_at ? '<span class="tag tag-danger">estornada</span>' : ''}<br>
+          <span class="history-items">${esc(sale.items.map((it) => `${it.qty}× ${it.name}`).join(', '))}</span><br>
+          <span class="muted small">${fmtDateTime(sale.created_at)}
+            ${sale.discount_cents ? ` · desconto ${formatBRL(sale.discount_cents)}` : ''}
+            ${sale.payment === 'dinheiro' ? ` · recebido ${formatBRL(sale.received_cents || 0)} · troco ${formatBRL(sale.change_cents || 0)}` : ''}
+          </span>
+        </div>
+        <div>
+          <div class="price">${formatBRL(sale.total_cents)}</div>
+          ${sale.reversed_at
+            ? `<span class="muted small">Estornada em ${fmtDateTime(sale.reversed_at)}</span>`
+            : `<button class="btn btn-danger btn-small" type="button" data-action="reverse-sale" data-id="${esc(sale.id)}">Estornar</button>`}
+        </div>
+      </li>`).join('')}</ul>`
+      : '<div class="card empty">Nenhuma venda registrada.</div>'}`;
+}
+
+function viewEstoque() {
+  const editing = state.products.find((p) => p.id === editingProductId) || null;
+  return `
+    <div class="page-heading"><h1 class="page-title">Estoque</h1><span class="title-rule" aria-hidden="true"></span></div>
+    <p class="muted">Ao fechar uma venda, produto cadastrado baixa do estoque; valor avulso não baixa.</p>
+
+    <form class="card" data-form="product">
+      <h2>${editing ? `Editar ${esc(editing.name)}` : 'Cadastrar produto'}</h2>
+      <div class="form-grid form-grid-2">
+        <div><label for="prod-name">Nome</label>
+          <input id="prod-name" name="name" required autocomplete="off" value="${esc(editing?.name || '')}" placeholder="Nome do produto"></div>
+        <div><label for="prod-category">Categoria</label>
+          <input id="prod-category" name="category" autocomplete="off" value="${esc(editing?.category || '')}" placeholder="Ex.: Churrasco"></div>
+        <div><label for="prod-price">Preço de venda (R$)</label>
+          <input id="prod-price" name="price" required inputmode="decimal" value="${editing ? centsToInput(editing.price_cents) : ''}" placeholder="10,00"></div>
+        <div><label for="prod-cost">Custo (R$)</label>
+          <input id="prod-cost" name="cost" inputmode="decimal" value="${editing ? centsToInput(editing.cost_cents) : ''}" placeholder="4,50"></div>
+        <div><label for="prod-stock">Quantidade em estoque</label>
+          <input id="prod-stock" name="stock" required type="number" min="0" step="1" value="${editing?.stock_qty ?? 0}"></div>
+        <div><label for="prod-min">Estoque mínimo / alerta</label>
+          <input id="prod-min" name="min" type="number" min="0" step="1" value="${editing?.min_stock ?? 0}"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-gold" type="submit">${editing ? 'Salvar alterações' : 'Cadastrar produto'}</button>
+        ${editing ? '<button class="btn" type="button" data-action="cancel-edit-product">Cancelar edição</button>' : ''}
+      </div>
+    </form>
+
+    ${state.products.length ? `<ul class="list">
+      ${state.products.map((p) => {
+        const margin = p.price_cents - p.cost_cents;
+        const marginPct = p.price_cents > 0 ? Math.round((margin / p.price_cents) * 100) : 0;
+        const low = p.active && p.stock_qty <= p.min_stock;
+        return `<li class="list-item ${low ? 'low-stock' : ''}">
+          <div class="grow">
+            <strong>${esc(p.name)}</strong> <span class="tag">${esc(p.category || 'Sem categoria')}</span>
+            ${p.active ? '' : '<span class="tag tag-danger">desativado</span>'}
+            ${low ? '<span class="tag tag-danger">estoque baixo</span>' : ''}<br>
+            <span class="muted small">Preço ${formatBRL(p.price_cents)} · custo ${formatBRL(p.cost_cents)} · margem ${formatBRL(margin)} (${marginPct}%) · mínimo ${p.min_stock}</span>
+            <form class="stock-adjust" data-form="stock-adjust" data-id="${esc(p.id)}">
+              <label>Entrada / saída / ajuste
+                <span class="search-row">
+                  <select name="type" aria-label="Tipo de movimentação de ${esc(p.name)}">
+                    <option value="entrada">Entrada +</option>
+                    <option value="saida">Saída −</option>
+                    <option value="ajuste">Ajustar para</option>
+                  </select>
+                  <input name="quantity" type="number" min="0" step="1" required placeholder="Qtd." aria-label="Quantidade">
+                  <button class="btn btn-small" type="submit">Aplicar</button>
+                </span>
+              </label>
+            </form>
+          </div>
+          <div class="stock-actions">
+            <span class="qty-ctrl" aria-label="Ajustar estoque de ${esc(p.name)}">
+              <button type="button" data-action="stock-dec" data-id="${esc(p.id)}" aria-label="Diminuir estoque">−</button>
+              <span class="qty-num">${p.stock_qty}</span>
+              <button type="button" data-action="stock-inc" data-id="${esc(p.id)}" aria-label="Aumentar estoque">+</button>
+            </span>
+            <button class="btn btn-small" type="button" data-action="edit-product" data-id="${esc(p.id)}">Editar</button>
+            <button class="btn btn-small" type="button" data-action="toggle-product" data-id="${esc(p.id)}">${p.active ? 'Desativar' : 'Ativar'}</button>
+            <button class="btn btn-danger btn-small" type="button" data-action="delete-product" data-id="${esc(p.id)}">Excluir</button>
+          </div>
+        </li>`;
+      }).join('')}
+    </ul>` : '<div class="card empty">Nenhum produto cadastrado ainda.</div>'}`;
+}
+
+function viewConfig() {
+  return `
+    <div class="page-heading"><h1 class="page-title">Configurações</h1><span class="title-rule" aria-hidden="true"></span></div>
+    <section class="card">
+      <h2>Como este modelo funciona</h2>
+      <ul>
+        <li>Modelo original separado, sem conta e sem sincronização.</li>
+        <li>Produtos, comandas, pedidos para levar e vendas ficam salvos só neste aparelho/navegador.</li>
+        <li>Se limpar os dados do navegador ou trocar de aparelho, os dados locais não acompanham.</li>
+      </ul>
+    </section>
+
+    <section class="card card-gold">
+      <h2>Zerar dados</h2>
+      <p class="muted">Cada opção pede confirmação antes de apagar.</p>
+      <div class="reset-list">
+        <button class="btn btn-block" type="button" data-action="reset-sales">Zerar vendas e valores</button>
+        <button class="btn btn-block" type="button" data-action="reset-orders">Zerar comandas abertas e pedidos para levar</button>
+        <button class="btn btn-block" type="button" data-action="reset-stock-qty">Zerar quantidades do estoque (manter produtos)</button>
+        <button class="btn btn-block" type="button" data-action="delete-products">Excluir todos os produtos</button>
+        <button class="btn btn-danger btn-block" type="button" data-action="reset-all">Zerar tudo</button>
+      </div>
+      <p class="small muted">Para zerar tudo, será preciso digitar <strong>ZERAR</strong>.</p>
+    </section>`;
+}
+
+function currentItems(context) {
+  return context === 'venda' ? state.cart : (selectedOrder()?.items || []);
+}
+
+function setCurrentItems(context, items) {
+  if (context === 'venda') {
+    state.cart = items;
+    return;
+  }
+  const order = selectedOrder();
+  if (order) order.items = items;
+}
+
+function closeSale(context) {
+  const items = currentItems(context);
+  const { discount, received, payment } = checkoutValues(context);
+  if (!items.length) {
+    toast('Adicione um produto ou valor avulso antes de fechar.', 'error');
+    return;
+  }
+  if (discount < 0) {
+    toast('Confira o desconto digitado.', 'error');
+    return;
+  }
+  if (payment === 'dinheiro' && received === null) {
+    toast('Informe o valor recebido para calcular o troco.', 'error');
+    return;
+  }
+
+  const order = context === 'detalhe' ? selectedOrder() : null;
+  try {
+    const result = applySale(state, {
+      label: order?.label || 'Venda avulsa',
+      kind: order?.kind || 'venda',
+      items,
+      payment,
+      discount_cents: discount,
+      received_cents: received,
+    });
+    state = result.state;
+    if (order) state.comandas = state.comandas.filter((c) => c.id !== order.id);
+    else state.cart = [];
+    delete drafts[context];
+    save();
+    const changeMsg = payment === 'dinheiro'
+      ? ` Troco: ${formatBRL(result.sale.change_cents)}.`
+      : '';
+    toast(`Venda de ${formatBRL(result.sale.total_cents)} registrada.${changeMsg}`, 'ok');
+    setView('vendas');
+  } catch (error) {
+    toast(error.message || 'Não deu para fechar a venda.', 'error');
+  }
+}
+
+document.addEventListener('click', (event) => {
+  if (event.target.classList?.contains('modal-backdrop')) {
+    closeModal();
+    return;
+  }
+  const button = event.target.closest('[data-action]');
+  if (!button) return;
+  const { action, context, id } = button.dataset;
+
+  if (action === 'close-modal') closeModal();
+  if (action === 'new-order-open') openNewOrderModal(button.dataset.kind);
+  if (action === 'go') setView(button.dataset.view);
+  if (action === 'open-order') setView('detalhe', id);
+
+  if (action === 'add-product') {
+    const prod = state.products.find((p) => p.id === id);
+    if (!prod) return;
+    try {
+      const current = currentItems(context);
+      setCurrentItems(context, addProductItem(current, prod, availableQty(state, prod, current)));
+      save();
+      render();
+    } catch (error) {
+      toast(error.message || 'Estoque insuficiente.', 'error');
+    }
+  }
+
+  if (action === 'add-avulso') {
+    setCurrentItems(context, addAvulsoItem(currentItems(context), Number(button.dataset.cents)));
+    save();
+    render();
+  }
+
+  if (action === 'item-inc' || action === 'item-dec' || action === 'item-remove') {
+    const items = structuredClone(currentItems(context));
+    const found = items.find((it) => it.id === button.dataset.item);
+    if (!found) return;
+    if (action === 'item-remove') {
+      setCurrentItems(context, items.filter((it) => it.id !== found.id));
+    } else if (action === 'item-inc' && found.product_id) {
+      const prod = state.products.find((p) => p.id === found.product_id);
+      const maxQty = prod ? availableQty(state, prod, currentItems(context)) : found.qty;
+      if (found.qty + 1 > maxQty) {
+        toast(`Estoque insuficiente de ${found.name}.`, 'error');
+        return;
+      }
+      found.qty += 1;
+      setCurrentItems(context, items);
+    } else {
+      found.qty += action === 'item-inc' ? 1 : -1;
+      setCurrentItems(context, items.filter((it) => it.qty > 0));
+    }
+    save();
+    render();
+  }
+
+  if (action === 'pay') {
+    draft(context).payment = button.dataset.payment;
+    render();
+  }
+
+  if (action === 'received-quick') {
+    draft(context).received = centsToInput(Number(button.dataset.cents));
+    render();
+  }
+
+  if (action === 'close-sale') closeSale(context);
+
+  if (action === 'clear-cart') {
+    state.cart = [];
+    delete drafts.venda;
+    save();
+    render();
+  }
+
+  if (action === 'cancel-order') {
+    const order = selectedOrder();
+    if (!order) return;
+    if (!window.confirm(`Cancelar ${order.label} sem registrar venda?`)) return;
+    state.comandas = state.comandas.filter((c) => c.id !== order.id);
+    save();
+    toast('Conta cancelada sem registrar venda.', 'ok');
+    setView(order.kind === 'levar' ? 'levar' : 'comandas');
+  }
+
+  if (action === 'stock-inc' || action === 'stock-dec') {
+    const prod = state.products.find((p) => p.id === id);
+    if (prod) prod.stock_qty = Math.max(0, prod.stock_qty + (action === 'stock-inc' ? 1 : -1));
+    save();
+    render();
+  }
+
+  if (action === 'edit-product') {
+    editingProductId = id;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  if (action === 'cancel-edit-product') {
+    editingProductId = null;
+    render();
+  }
+
+  if (action === 'reverse-sale') {
+    const sale = state.sales.find((s) => s.id === id);
+    if (!sale || sale.reversed_at) return;
+    if (!window.confirm(`Estornar a venda de ${formatBRL(sale.total_cents)}? Os produtos voltarão ao estoque.`)) return;
+    try {
+      state = reverseSale(state, id).state;
+      save();
+      toast('Venda estornada e estoque devolvido.', 'ok');
+      render();
+    } catch (error) {
+      toast(error.message || 'Não deu para estornar.', 'error');
+    }
+  }
+
+  if (action === 'toggle-product') {
+    const prod = state.products.find((p) => p.id === id);
+    if (!prod) return;
+    prod.active = !prod.active;
+    save();
+    toast(prod.active ? 'Produto ativado.' : 'Produto desativado.', 'ok');
+    render();
+  }
+
+  if (action === 'delete-product') {
+    const prod = state.products.find((p) => p.id === id);
+    if (!prod) return;
+    if (!window.confirm(`Excluir o produto ${prod.name}?`)) return;
+    state.products = state.products.filter((p) => p.id !== id);
+    if (editingProductId === id) editingProductId = null;
+    save();
+    toast('Produto excluído.', 'ok');
+    render();
+  }
+
+  if (action === 'reset-sales') {
+    if (!window.confirm('Zerar todas as vendas e valores registrados?')) return;
+    state = resetSales(state);
+    delete drafts.venda;
+    save();
+    toast('Vendas e valores zerados.', 'ok');
+    render();
+  }
+
+  if (action === 'reset-orders') {
+    if (!window.confirm('Zerar todas as comandas abertas e pedidos para levar?')) return;
+    state = resetOrders(state);
+    delete drafts.detalhe;
+    save();
+    toast('Comandas e pedidos para levar zerados.', 'ok');
+    setView('comandas');
+  }
+
+  if (action === 'reset-stock-qty') {
+    if (!window.confirm('Zerar as quantidades de todos os produtos, mantendo os cadastros?')) return;
+    state = resetStockQuantities(state);
+    save();
+    toast('Quantidades do estoque zeradas.', 'ok');
+    render();
+  }
+
+  if (action === 'delete-products') {
+    if (!window.confirm('Excluir todos os produtos cadastrados?')) return;
+    state = deleteAllProducts(state);
+    editingProductId = null;
+    save();
+    toast('Todos os produtos foram excluídos.', 'ok');
+    render();
+  }
+
+  if (action === 'reset-all') {
+    const typed = window.prompt('Isso apaga produtos, comandas, pedidos para levar e vendas deste aparelho. Digite ZERAR para confirmar.');
+    if (typed !== 'ZERAR') {
+      toast('Zeramento cancelado.', 'error');
+      return;
+    }
+    state = resetAll();
+    editingProductId = null;
+    Object.keys(drafts).forEach((key) => delete drafts[key]);
+    save();
+    toast('Tudo foi zerado.', 'ok');
+    setView('comandas');
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeModal();
+});
+
+document.addEventListener('input', (event) => {
+  const field = event.target.closest('[data-checkout-field]');
+  if (!field) return;
+  const box = field.closest('[data-checkout]');
+  if (!box) return;
+  draft(box.dataset.checkout)[field.dataset.checkoutField] = field.value;
+  updateCheckout(box.dataset.checkout);
+});
+
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest('[data-form]');
+  if (!form) return;
+  event.preventDefault();
+  const data = new FormData(form);
+  const type = form.dataset.form;
+
+  if (type === 'new-order') {
+    const kind = form.dataset.kind;
+    let label = String(data.get('label') || '').trim();
+    if (!label && kind === 'levar') {
+      label = `Para levar #${state.nextLevar || 1}`;
+      state.nextLevar = (state.nextLevar || 1) + 1;
+    }
+    if (!label) {
+      toast('Informe o cliente, mesa ou número da comanda.', 'error');
+      return;
+    }
+    const order = {
+      id: makeId(kind),
+      kind,
+      label,
+      note: String(data.get('note') || '').trim(),
+      created_at: new Date().toISOString(),
+      items: [],
+    };
+    state.comandas.push(order);
+    save();
+    closeModal();
+    setView('detalhe', order.id);
+  }
+
+  if (type === 'custom-avulso') {
+    const cents = parseMoneyToCents(String(data.get('amount') || ''));
+    if (!cents || cents <= 0) {
+      toast('Informe um valor avulso válido, por exemplo 7,50.', 'error');
+      return;
+    }
+    const context = form.dataset.context;
+    setCurrentItems(context, addAvulsoItem(currentItems(context), cents));
+    save();
+    render();
+  }
+
+  if (type === 'stock-adjust') {
+    try {
+      state = adjustStock(state, form.dataset.id, String(data.get('type') || ''), Number(data.get('quantity')));
+      save();
+      toast('Estoque atualizado.', 'ok');
+      render();
+    } catch (error) {
+      toast(error.message || 'Não deu para ajustar o estoque.', 'error');
+    }
+  }
+
+  if (type === 'product') {
+    const name = String(data.get('name') || '').trim();
+    const price = parseMoneyToCents(String(data.get('price') || ''));
+    const cost = parseMoneyToCents(String(data.get('cost') || '0'));
+    const stock = Number(data.get('stock'));
+    const min = Number(data.get('min'));
+    if (!name || price === null || cost === null || !Number.isInteger(stock) || stock < 0 || !Number.isInteger(min) || min < 0) {
+      toast('Confira nome, preço, custo e quantidades do produto.', 'error');
+      return;
+    }
+    const values = {
+      name,
+      category: String(data.get('category') || '').trim(),
+      price_cents: price,
+      cost_cents: cost,
+      stock_qty: stock,
+      min_stock: min,
+      active: editingProductId
+        ? (state.products.find((p) => p.id === editingProductId)?.active ?? true)
+        : true,
+    };
+    if (editingProductId) {
+      const prod = state.products.find((p) => p.id === editingProductId);
+      if (prod) Object.assign(prod, values);
+      editingProductId = null;
+      toast('Produto atualizado.', 'ok');
+    } else {
+      state.products.push({ id: makeId('produto'), ...values });
+      toast('Produto cadastrado.', 'ok');
+    }
+    save();
+    render();
+  }
+});
+
+save();
+render();
+
+
+  </script>
+</body>
+</html>
